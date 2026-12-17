@@ -1,0 +1,430 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#061528"><title>Zeeslag</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Zeeslag">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:radial-gradient(ellipse at top,#163650,transparent 70%),#051225;color:#f5fbff;font:15px system-ui,sans-serif;overscroll-behavior:none;--c:#52caff;--dark:#106bb7;--line:#294965}
+.red{--c:#ff8578;--dark:#ba3545}
+main{width:min(100%,480px);margin:auto;padding: max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.6dvh,18px)}
+button{font:inherit;font-weight:700;color:inherit;background:#16314b;border:1px solid var(--line);border-radius:13px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.35);transform:scale(.97)}button:disabled{opacity:.42}
+.row,header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:44px}.grow{flex:1}
+.brand,h1{font-weight:1000;font-style:italic;letter-spacing:-.05em;font-size:23px}
+.tag,small{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--c)}
+.tag{background:#061a2c;border-radius:20px;padding:7px 12px}
+h1,h2,p{margin:0}h2{font-size:22px;letter-spacing:-.6px}
+p{color:#bad0e4;line-height:1.5;font-size:14px}
+.home{text-align:center}.poster{overflow:hidden;position:relative;border-radius:25px;border:1px solid #335571;background:#0a233d}
+.poster svg{width:100%;display:block}
+h1{font-size:min(16vw,76px);line-height:1;text-shadow:0 4px #0a446b,0 8px 20px #021d39}
+.title{position:absolute;top:7%;width:100%}.title small{letter-spacing:4px;color:#b8efff}
+.choice,.cta{background:linear-gradient(165deg,var(--c),var(--dark));border:1px solid var(--c);box-shadow:inset 0 -4px #0002,0 7px 16px #01112455;text-shadow:0 1px 3px #001c46a1;font-size:17px}
+.choice{height:68px;flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px}
+.cta{min-height:50px}
+.plain{background:none;border:none;color:#b4d2ec}
+#sea{position:relative;margin:0 auto;width:min(100%,max(286px,calc(100dvh - 322px)));aspect-ratio:1;border:1px solid #457897;border-radius:16px;background:linear-gradient(145deg,#133954,#0a233e);box-shadow:0 12px 30px #00101e70;touch-action:none}
+#grid{position:absolute;inset:6.5% 2% 2% 6.5%;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);background:radial-gradient(ellipse at 30% 70%,#126083,#0d4568 49%,#092e50);border-radius:5px;box-shadow:0 0 0 1px #5584a3}
+#grid>div.cell{display:grid;place-items:center;box-shadow:inset 0 0 0 .5px #87dbff46;position:relative}
+.cell:before{content:'';width:14%;aspect-ratio:1;border-radius:50%;background:#052644a6;box-shadow:0 1px #aee4ff38}
+.label{position:absolute;display:grid;place-items:center;font:bold 12px ui-monospace,monospace;color:#c3dfef;width:10%;height:7%}
+.ship{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 2px #00132299);transform-origin:top left}
+.ship svg{width:100%;height:100%}
+.preview{background:#4bffb449;box-shadow:inset 0 0 0 1px #53ffc2;border-radius:8px;z-index:3;opacity:.85}
+.bad{background:#fa363688;box-shadow:inset 0 0 0 1px #ff604e}
+.tray{display:flex;gap:5px}.boat{flex:1;padding:3px;min-width:0;font-size:12px;color:#c6dfef;touch-action:none;height:61px}
+.boat svg{display:block;width:100%;height:30px}
+.active{border-color:var(--c);background:#214767;color:white;box-shadow:inset 0 0 0 1px var(--c)}
+.done{color:#69e8c1;background:#0a2837}.done svg{opacity:.5}
+.controls button{font-size:14px;padding:0 9px}
+.tabs{background:#06182c;border:1px solid var(--line);border-radius:15px;padding:4px}.tabs button{flex:1;background:none;border:none;color:#a6bfd7}.tabs .on{background:var(--dark);color:white}
+.peg{position:absolute;display:inline-block;width:55%;aspect-ratio:1;border-radius:50%;box-shadow:0 3px 3px #0013278a,inset 0 -3px #0003;z-index:4;pointer-events:none;background:radial-gradient(circle at 34% 25%,white,#d9effc 38%,#739eb9)}
+.hit{background:radial-gradient(circle at 34% 25%,#ffdec6,#ff5341 30%,#bb1426 78%);outline:1px solid #ffab84}
+.pick{position:absolute;inset:0;border:2px solid #ffda7c;z-index:5;background:#ffc63b38;border-radius:6px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 12px #ffd65b}}
+@keyframes pop{from{transform:scale(1.8);opacity:0}}
+.fresh{animation:pop .25s ease-out}
+.panel,dialog{border:1px solid var(--line);background:#0e2741;border-radius:18px;padding:14px}
+.panel{display:grid;gap:10px}.panel button{flex:1}.panel .peg{position:relative;width:15px;vertical-align:-2px;margin-right:6px}
+dialog{background:#112e4a;color:white;width:min(92%,400px);padding:22px}dialog::backdrop{background:#010a19cd;backdrop-filter:blur(8px)}dialog button{width:100%;margin-top:10px}dialog p{margin:12px 0}
+#msg{min-height:20px;font-size:13px;text-align:center;color:#c5dbea}
+@media(max-height:730px){main{gap:7px;padding-top:max(5px,env(safe-area-inset-top))}.boat{height:51px}.boat svg{height:24px}.panel{padding:9px;gap:6px}.poster{max-height:53dvh}.poster svg{margin-top:-2%}h2{font-size:19px}.choice{height:54px}.cta{min-height:44px}#sea{width:min(100%,max(284px,calc(100dvh - 285px)))}}
+@media(max-height:650px){main{gap:5px}.panel p{font-size:12px}.panel{padding:7px}.panel h2{font-size:16px}main:not(.home)>button.plain{min-height:26px;font-size:12px}#msg{font-size:12px}.controls button{padding:0 6px}}
+body{background:radial-gradient(ellipse at 60% 24%,#154461,transparent 58%),linear-gradient(145deg,#071d35,#030d1d)}
+#sea{background:linear-gradient(145deg,#315975,#112e49 40%,#091d33 80%,#224967);border:1px solid #6b95b0;box-shadow:inset 0 2px 2px #c4f4ff4a,0 4px #04101f,0 12px 26px #0006}
+#sea:before{content:'';position:absolute;top:2%;left:2%;width:2.6%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+#grid{background:radial-gradient(ellipse at 105% 15%,#26b7bb,transparent 39%),radial-gradient(ellipse at -5% 90%,#168e9c,transparent 50%),linear-gradient(140deg,#106288,#073058 60%,#0a5980);box-shadow:0 0 0 2px #031829,0 1px 0 3px #8fccdf52,inset 0 0 22px #001c3d9c}
+#grid:before,#grid:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:5px}
+.sample:after,#grid:before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.025 .11' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .95 0 0 0 0 1 4 0 0 0 -2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E") center/100% 100%;opacity:.21}
+#grid:after{background:linear-gradient(118deg,transparent 37%,#abffff18 48%,transparent 58%) 100% 0/320% 100%;animation:tide 12s linear infinite}
+@keyframes tide{to{background-position:0 0}}
+#grid>div.cell{box-shadow:inset 0 0 0 .5px #b5efff65}
+.cell:before{background:#031d3999;box-shadow:0 1px 1px #afffff7a}
+.label{text-shadow:0 1px 2px #000;color:#e3f7ff}
+.chart{width:100%;height:100%;position:absolute;pointer-events:none;color:#b1fbff;opacity:.14}
+.ship{filter:drop-shadow(1px 3px 2px #00101cdc) drop-shadow(0 -1px 0 #c6ffff94)}
+.ship:not(.preview):not(.wreck):after{content:'';position:absolute;inset:12% 9% 12% 3%;background:linear-gradient(#fff5,transparent 45%,#011e3d66);border-radius:15% 50% 50% 15%}
+.wreck{filter:drop-shadow(0 3px 2px #011426);--c:#685044;--dark:#241f23}
+.wreck svg{position:absolute;inset:0;filter:grayscale(.85) brightness(.65)}
+.wreck svg:first-child{clip-path:polygon(0 0,48% 0,44% 34%,51% 55%,43% 100%,0 100%);transform:rotate(-5deg) translateY(3%)}
+.wreck svg+svg{clip-path:polygon(53% 0,100% 0,100% 100%,48% 100%,56% 55%,49% 34%);transform:rotate(6deg)}
+.haze,.blast,.wave,.spark,.ember{position:absolute;pointer-events:none;border-radius:50%;width:10%;height:10%;z-index:3}
+.haze{background:radial-gradient(closest-side,#232432ee,#4f545ab8 60%,transparent);animation:drift 3.4s infinite linear;animation-delay:var(--lag)}
+@keyframes drift{0%{opacity:0;transform:scale(.3)}18%{opacity:.9}100%{opacity:0;transform:translate(80%,-190%) scale(1.7)}}
+.ember{background:radial-gradient(ellipse,#fff5a9 4%,#ffb300 18%,#ff4e00aa 38%,transparent 70%);animation:burn .38s infinite alternate}
+@keyframes burn{to{transform:translateY(-8%) scale(.78,1.22);opacity:.74}}
+.blast,.wave,.spark{z-index:9;animation:boom .75s var(--lag) both ease-out}
+.blast{background:radial-gradient(closest-side,#fff 8%,#fffa9b 25%,#ffb000 44%,#ff4900de 65%,#a42200a6 79%,transparent)}
+@keyframes boom{0%{transform:scale(.05);opacity:0}15%{opacity:1}50%{opacity:.92;transform:scale(1.8)}100%{opacity:0;transform:translateY(-50%) scale(2.6)}}
+.wave{border:2px solid #d5ffff;animation-name:ripple}
+@keyframes ripple{from{transform:scale(.25)}to{opacity:0;transform:scale(3.4)}}
+.spark{background:#ffe895;box-shadow:0 0 4px 1px #ff7400;width:1.2%;height:1.2%;animation-name:fly}
+@keyframes fly{0%{transform:translate(0,0)}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.35)}}
+#sea.shock{animation:shock .45s}
+@keyframes shock{15%,45%{transform:translate(-3px,2px)}30%,60%{transform:translate(3px,-2px)}}
+main{overflow:clip}
+.panel{background:linear-gradient(135deg,#133954,#0a2039);box-shadow:inset 0 1px #ffffff18}
+.panel .sink{font-size:13px;color:#ffdd97;min-height:36px}
+.finale{text-align:center;position:relative;isolation:isolate;overflow:hidden}
+dialog:has(.finale){background:radial-gradient(ellipse at top,#205a79,#091d36 72%);border-color:#82c3d5;overflow-x:hidden}
+.medal{width:min(46%,20vh);display:block;margin:10px auto;filter:drop-shadow(0 6px 12px #020f2a);animation:award .65s cubic-bezier(.18,.95,.25,1.35)}
+@keyframes award{from{transform:scale(.25) rotate(-25deg);opacity:0}}
+.finale h2{font-size:28px;line-height:1.15}
+.stats{display:flex;justify-content:space-around;margin:22px 0 10px;font-size:23px;background:#01172d99;padding:14px 0;border-radius:14px}
+.stats small{display:block;font-size:10px;letter-spacing:1px}
+.flake{position:absolute;z-index:-1;top:-40px;width:6px;height:12px;background:var(--color);animation:fall var(--time) linear both;animation-delay:var(--lag)}
+@keyframes fall{to{transform:translate(var(--x),65vh) rotate(680deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,:after{animation:none!important}.spark,.blast,.wave,.flake,.haze{display:none}}
+[data-map="0"]{--ocean:radial-gradient(ellipse at 105% 15%,#26b7bb,transparent 39%),radial-gradient(ellipse at -5% 90%,#168e9c,transparent 50%),linear-gradient(140deg,#106288,#073058 60%,#0a5980)}
+[data-map="1"]{--ocean:repeating-linear-gradient(90deg,#1d659a10 0 1px,transparent 1px 2.5%),repeating-linear-gradient(#1d659a10 0 1px,transparent 1px 2.5%),linear-gradient(110deg,#f9f4e3,#fffef7 45%,#ece7d7);--lines:#4575a090;--ink:#345d83;--frame:linear-gradient(120deg,#fbf3dd,#cec7b6)}
+[data-map="2"]{--ocean:radial-gradient(circle at 50% 50%,transparent 29%,#68ffc036 30%,transparent 31%,transparent 59%,#68ffc039 60%,transparent 61%),radial-gradient(circle,#0c4c40,#001e21);--lines:#72f9bf66;--ink:#82ffc4;--frame:linear-gradient(150deg,#123b35,#051f26)}
+[data-map="3"]{--ocean:radial-gradient(ellipse at 0% 12%,#fadd9d 3%,#93e7ca 12%,#0ac0c3 24%,transparent 55%),radial-gradient(ellipse at 96% 105%,#ffe4b2 5%,#5ae6db 18%,transparent 52%),linear-gradient(145deg,#169eac,#03547d);--lines:#003b5891;--frame:linear-gradient(140deg,#126672,#04394d)}
+[data-map="4"]{--ocean:radial-gradient(ellipse at 95% 0%,#b8783655,transparent 60%),repeating-radial-gradient(ellipse at 10% 110%,transparent 0 13px,#713a1524 14px,transparent 15px 20px),radial-gradient(ellipse,#f6dfaa,#dcb877 75%,#b17f43);--lines:#683d1c88;--ink:#593113;--frame:linear-gradient(160deg,#eacb8f,#bb884a)}
+[data-map="5"]{--ocean:radial-gradient(ellipse at 85% 4%,#e68596,transparent 52%),radial-gradient(ellipse at 0 70%,#774599,transparent 63%),linear-gradient(135deg,#472065,#101e4c);--lines:#ffdaf573;--frame:linear-gradient(145deg,#562958,#18132e)}
+#sea{background:var(--frame,linear-gradient(145deg,#315975,#112e49 40%,#091d33 80%,#224967))}
+#grid,.sample{background:var(--ocean)}
+#grid>div.cell{box-shadow:inset 0 0 0 .55px var(--lines,#b5efff65)}
+.sample:after,#grid:before{opacity:calc(.035 * var(--grain))}
+html:is([data-map="1"],[data-map="4"]) #grid:before{filter:invert(1);background-size:35% 35%;opacity:calc(.02 * var(--grain))}
+html:is([data-map="1"],[data-map="4"]) #grid:after{display:none}
+html:is([data-map="1"],[data-map="4"]) .label{color:var(--ink);text-shadow:none}
+html:is([data-map="1"],[data-map="4"]) .pick{border-color:#9c4a00}
+html:is([data-map="1"],[data-map="4"]) #grid{box-shadow:0 0 0 1px var(--ink),inset 0 0 16px #67401c22}
+html[data-map="1"] .ship:not(.wreck){filter:drop-shadow(1px 1px 0 #fff) drop-shadow(1px 2px 1px #2c333378)}
+html[data-map="2"] #grid:after{background:conic-gradient(transparent 77%,#60ffb736 99%,#6fffcd90 100%);clip-path:circle(49%);animation:sweep 8s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.chart{color:var(--ink,#b1fbff)}
+.cell .peg:not(.hit){outline:1.5px solid #1e466b}
+html[data-still="true"] *,html[data-still="true"] *:after{animation:none!important}
+html[data-still="true"] :is(.blast,.spark,.wave,.haze,.flake){display:none}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.maps button{padding:4px 4px 7px;font-size:13px;overflow:hidden}
+.sample{height:clamp(42px,8vh,74px);display:grid;place-items:center;position:relative;border-radius:9px;margin-bottom:4px}
+.sample:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--lines,#ffffff66) 1px,transparent 1px),linear-gradient(var(--lines,#ffffff66) 1px,transparent 1px);background-size:20% 50%}
+.sample svg{position:relative;width:72%;max-height:85%;filter:drop-shadow(0 2px 2px #01162777)}
+.options label{min-height:44px;font-size:14px}
+input{accent-color:var(--c);height:24px;width:24px}
+input[type=range]{width:46%}
+.home .row>button.plain{font-size:14px;flex:1}
+.home .poster{max-height:45dvh}.home .poster svg{max-height:45dvh}
+.home .title h1{font-size:min(15vw,12dvh,68px)}
+.home .title{top:4%}
+.home .tabs button{font-size:14px}
+.home .tabs{flex-shrink:0}
+.brief{font-size:14px;min-height:22px}
+.soloInfo{font-size:13px;line-height:1.4;color:#c5daea}
+.difficulty button{text-align:left;padding:12px}
+.difficulty span{display:block;color:#bcd3e8;font-size:13px;font-weight:400;margin-top:3px}
+@media(max-height:650px){.home .poster,.home .poster svg{max-height:39dvh}.home .title h1{font-size:10dvh}.home .title small{font-size:9px}}
+.sample:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.sample svg{z-index:1}
+.sample:is([data-map="1"],[data-map="4"]):after{filter:invert(1);background-size:35% 35%;opacity:calc(.02 * var(--grain))}
+.options .maps button[aria-pressed=true]{color:var(--c)}
+@media(max-width:365px){.home .tabs button{padding:0 4px;font-size:13px}.brief{font-size:12px}.tag{padding:6px;font-size:10px}.panel h2{font-size:17px}}
+</style>
+<main id="app"></main><dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),sizes=[5,4,3,3,2],names=['Vliegdekschip','Slagschip','Kruiser','Onderzeeër','Patrouilleboot'],key='zeeslag_local_v1'
+let s=null,sel=0,v=false,drag=null,focusCell=null,last=null
+try{s=JSON.parse(localStorage.getItem(key))}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
+function dialog(html){modal.scrollTop=0;modal.innerHTML=html+'<button class="plain" onclick="modal.close()">Sluiten</button>';if(!modal.open)modal.showModal();modal.scrollTop=0}
+function help(){if(s?s.solo:solo)return soloHelp();dialog('<h2>Zo speel je Zeeslag</h2><p>Open het spel allebei op je eigen telefoon. Kies ieder een andere kleur en houd je vloot geheim. De telefoons werken los van elkaar.</p><p>Sleep je vijf schepen naar het bord of tik op een schip en daarna op een vak. Met Draaien verander je de richting. Schepen mogen elkaar raken.</p><p>Blauw begint. Tik op het raadbord en noem het vak, bijvoorbeeld B7. Je tegenstander tikt op Mijn vloot op dat vak en bevestigt het schot. Geef het resultaat hardop door.</p><p>Zet op je raadbord een rode pion voor raak of een witte voor mis. Meldt je tegenstander dat een schip gezonken is? Tik op het raadbord op een bijbehorende rode pion en kies Gezonken. Wissel na elk schot van beurt. Tik opnieuw op een vak om het te corrigeren.</p><p>Wie als eerste alle 17 scheepsvakken raakt, wint.</p>')}
+function home(){clearTimeout(finishTimer);
+document.body.className='';app.className='home'
+app.innerHTML=`<div class="poster"><svg viewBox="0 0 400 420">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081d3a"/><stop offset=".52" stop-color="#2482ab"/><stop offset=".84" stop-color="#ffb57d"/><stop offset="1" stop-color="#ff7566"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="#368cb2"/><stop offset="1" stop-color="#041c39"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H400V295H0Z"/><circle cx="277" cy="237" r="67" fill="#ffe2a3"/>
+<path fill="#fff3dc" opacity=".4" d="M0 173l105 10H0M400 190l-116 14h116M400 213l-65 6h65M0 210l154 7H0"/>
+<path fill="#325172" d="M0 221l36 21 24 -4 75 40 170 -4 45 -29 14 2 36 -20v69H0"/>
+<path fill="url(#water)" d="M0 285H400V420H0Z"/>
+${Array.from({length:80},(_,i)=>`<path d="M${(i*137)%400} ${287+i*1.7}l${10+i%6*9} -2" stroke="${i%3?'#67c7dd':'#ffce94'}" opacity=".42" stroke-width="${i%4+1}"/>`).join('')}
+<g fill="#071d36"><path d="M38 278l193 -4 140 -26 -45 66H79Z"/><path d="M80 281v-15h23v-18h26v-31h20v24h13v-43h14v-14h26v15h12v17h-7v30h16v16h27v-13h31l13 17Z"/>
+<path stroke="#071d36" stroke-width="4" d="M188 200v-67m-20 23h41m-49 14h58m58 82l46 -17m-49 13l45 -17m-200 22l-51 -12m71 0v-47"/>
+<path stroke="#071d36" fill="none" d="M94 270l94 -119 70 115M138 207l50 -69"/>
+<path fill="#ff544c" d="M186 134l-38 4 38 9Z"/><path fill="#62b4c8" d="M166 204h12v5h-12zm17 0h12v5h-12zm17 0h10v5h-10zM51 284l220 -7 -97 9Z"/>
+<path fill="#c84942" d="M69 305l263 -2 -7 12H78Z"/></g>
+<path fill="#acf1fc" d="M0 313l82 -3 -20 -6 99 11 123 -4 50 -11 -7 9 73 -6 -37 15 -240 9Z"/>
+<path fill="#063057" d="M0 344l145 -17 -26 10 238 -17 -60 22 103 -8v86H0Z"/>
+<path fill="#0c517c" d="M0 370l178 -25 -92 24 314 -24 -189 33 91 -4 -302 37Z"/>
+<path stroke="#102843" stroke-width="2.5" fill="none" d="M66 158q9 -1 15 6 3 -8 13 -10m-3 -14q7 0 11 4 2 -6 10 -7m194 14q7 0 11 4 2 -6 10 -7"/>
+</svg><div class="title"><small>Tactisch duel</small><h1>ZEESLAG</h1></div></div>
+<div class="row tabs"><button class="${solo?'':'on'}" onclick="solo=false;home()">Twee spelers</button><button class="${solo?'on':''}" onclick="solo=true;home()">Tegen computer</button></div>
+<h2>Kies je vloot</h2><p class="brief">${solo?'Kies je kleur en daarna het niveau.':'Kies elk een andere kleur op je eigen telefoon.'}</p>
+<div class="row">${['Blauw','Rood'].map((c,i)=>`<button class="choice ${i?'red':''}" onclick="chooseColor(${i})"><svg width="22" height="24" viewBox="0 0 22 24"><path fill="white" d="M2 2h2v1q4 -3 9 0t8 0v12q-4 3 -9 0t-8 0v8H2Z"/></svg>${c}</button>`).join('')}</div><div class="row"><button class="plain" onclick="help()">Spelregels</button><button class="plain" onclick="options()">Instellingen</button></div>`
+}
+function start(color,level=null){s={color,solo:level!==null,level,ships:Array(5).fill(null),play:false,tab:color,marks:[{},{}]};sel=0;v=false;focusCell=last=null;render()}
+function menu(){dialog('<h2>Spelmenu</h2><button onclick="options()">Instellingen</button><button onclick="help()">Spelregels</button><button onclick="resetAsk()">Nieuw spel</button>')}
+function resetAsk(){dialog('<h2>Nieuw spel?</h2><p>Je huidige opstelling en alle schoten worden gewist.</p><button onclick="modal.close();solo=!!s.solo;s=null;save();home()">Ja, opnieuw beginnen</button>')}
+function boat(i){
+let w=sizes[i]*32
+return `<svg viewBox="0 0 ${w} 32"><g stroke="#071d37" stroke-width="1.5" stroke-linejoin="round"><path fill="var(--dark)" d="M3 5L${w-32} 3Q${w-12} 4 ${w-2} 16Q${w-12} 28 ${w-32} 29L3 27Z"/>
+<path fill="var(--c)" d="M6 8H${w-28}L${w-9} 16L${w-28} 24H6Z"/>
+${i===0?'<path fill="#405677" d="M5 4H143L154 16 143 28H5Z"/><path stroke="white" stroke-dasharray="7 4" d="M10 15H147"/><path stroke="#ffbf5b" d="M9 9H142M9 22H142"/>':i===3?'<rect x="7" y="6" width="82" height="20" rx="10" fill="#284769"/><path stroke="var(--c)" d="M15 16H80"/>':[18,w-26].map(x=>`<circle cx="${x}" cy="16" r="6" fill="#b4d7ed"/><path stroke-width="3" d="M${x} 16h${x===18?-10:11}"/>`).join('')}
+<rect x="${w/2-9}" y="${i===0?19:8}" width="18" height="${i===0?9:16}" rx="3" fill="#d2e8f4"/><path stroke-width="4" d="M${w/2-5} ${i===0?23:16}h10"/></g></svg>`
+}
+const coords=k=>String.fromCharCode(65+Math.floor(k/10))+(k%10+1)
+function cells(i,p=s.ships[i]){return p?Array.from({length:sizes[i]},(_,j)=>p.k+j*(p.v?10:1)):[]}
+function valid(i,p){return p.k>=0&&p.k<100&&(p.v?Math.floor(p.k/10):p.k%10)+sizes[i]<=10&&!s.ships.some((q,j)=>i!==j&&cells(j).some(k=>cells(i,p).includes(k)))}
+function fit(i,k,v,offset=0){let a=k%10,b=Math.floor(k/10),x=Math.max(0,Math.min(10-sizes[i],(v?b:a)-offset));return {k:v?x*10+a:b*10+x,v}}
+function vessel(i,p,cls=''){return `<div class="ship ${cls}" data-id="${i}" style="top:${Math.floor(p.k/10)*10}%;left:${(p.k%10+Number(p.v))*10}%;width:${sizes[i]*10}%;height:10%;transform:rotate(${p.v?90:0}deg)">${boat(i)}</div>`}
+function randomize(){do{s.ships.fill(null);for(let i=0;i<5;i++){for(let t=0;t<100;t++){let p={k:Math.floor(Math.random()*100),v:Math.random()<.5};if(valid(i,p)){s.ships[i]=p;break}}}}while(s.ships.includes(null))}
+function shuffle(){randomize();sel=0;v=s.ships[0].v;render()}
+function select(i){sel=i;v=s.ships[i]?.v??v;render()}
+function rotate(){let p=s.ships[sel];if(p){let q=fit(sel,p.k,!v);if(!valid(sel,q))return msg('Geen ruimte om te draaien. Verplaats het schip eerst.');s.ships[sel]=q}v=!v;render()}
+function place(i,p){if(!valid(i,p))return msg('Hier ligt al een schip. Kies een ander vak.');let fresh=!s.ships[i];s.ships[i]=p;sel=fresh&&s.ships.includes(null)?s.ships.indexOf(null):i;v=s.ships[sel]?.v??false;render()}
+function msg(t){$('msg').textContent=t}
+function render(){clearTimeout(finishTimer);
+save();app.className='';document.body.className=s.color?'red':''
+let count=s.ships.filter(Boolean).length,own=s.play&&s.tab===1,m=s.marks[s.tab],hits=Object.values(m).filter(x=>x===1).length
+app.innerHTML=`<header><span class="brand">ZEESLAG</span><span class="tag">${(s.solo?'Solo · ':'')+(s.color?'Rood':'Blauw')}</span><button aria-label="Menu" onclick="menu()"><svg width="20" height="14" viewBox="0 0 20 14"><path stroke="white" stroke-width="2" d="M0 1H20M0 7H20M0 13H20"/></svg></button></header>
+${s.play?`<div class="row tabs">${['Raadbord','Mijn vloot'].map((t,i)=>`<button class="${i===s.tab?'on':''}" ${s.solo&&s.phase==='waiting'?'disabled':''} onclick="switchBoard(${i})">${t}</button>`).join('')}</div>`:`<div class="row"><h2>Plaats je vloot</h2><small>${count} / 5 geplaatst</small></div>`}
+<div id="sea"><div id="grid">${chart}${Array.from({length:10},(_,i)=>`<span class="label" style="top:-7%;left:${i*10}%">${i+1}</span><span class="label" style="left:-9%;top:${i*10+1.5}%">${String.fromCharCode(65+i)}</span>`).join('')}
+${Array.from({length:100},(_,k)=>`<div class="cell">${s.play&&m[k]?`<i class="peg ${m[k]===1?'hit':''} ${last===k?'fresh':''}"></i>`:''}${s.play&&(focusCell===k||s.solo&&s.tab===1&&s.log.at(-1)?.tab===1&&s.log.at(-1).k===k)?'<i class="pick"></i>':''}</div>`).join('')}
+${own||!s.play?s.ships.map((p,i)=>p&&!(own&&wrecks().some(a=>a.includes(p.k)))?vessel(i,p,!s.play&&sel===i?'preview':''):'').join(''):''}${s.play?wrecks().map(debris).join(''):''}</div></div>
+${s.play?playPanel(own,m,hits):`<div id="msg">Sleep een schip of tik op een schip en een vak.</div>
+<div class="tray">${sizes.map((n,i)=>`<button aria-label="${names[i]}" data-boat="${i}" class="boat ${s.ships[i]?'done':''} ${i===sel?'active':''}">${boat(i)}${s.ships[i]?'✓ ':''}${n}</button>`).join('')}</div>
+<div class="row controls"><button class="grow" onclick="rotate()">Draaien ${v?'↕':'↔'}</button><button onclick="shuffle()">Willekeurig</button><button onclick="s.ships[sel]=null;render()" ${s.ships[sel]?'':'disabled'}>Wissen</button></div>
+<button class="cta" onclick="launch()" ${count<5?'disabled':''}>Start spel</button>`}`
+last=null
+if(!s.play){$('grid').onpointerdown=down;document.querySelectorAll('.boat').forEach(b=>b.onpointerdown=down)}
+else $('grid').onclick=e=>{let k=at(e);if(s.solo&&(s.tab||s.phase!=='ready'||m[k]))return;if(k>=0){focusCell=k;render()}}
+schedule()
+}
+function at(e){let r=$('grid').getBoundingClientRect(),a=Math.floor(10*(e.clientX-r.left)/r.width),b=Math.floor(10*(e.clientY-r.top)/r.height);return a<0||b<0||a>9||b>9?-1:b*10+a}
+function down(e){if(drag||!e.isPrimary||e.button!==0)return
+let tray=e.currentTarget.dataset.boat,k=at(e),id=tray===undefined?s.ships.findIndex((p,i)=>cells(i).includes(k)):+tray,i=id<0?sel:id
+drag={i,id,k,tray,x:e.clientX,y:e.clientY,ptr:e.pointerId,v:s.ships[i]?.v??v,offset:tray===undefined&&id>=0?cells(i).indexOf(k):0}
+e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault()}
+function clean(){document.querySelector('#ghost')?.remove();let orig=document.querySelector('.ship[style*="opacity"]');if(orig)orig.style.opacity=''}
+window.onpointermove=e=>{let d=drag;if(!d||e.pointerId!==d.ptr)return
+if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return
+d.moved=true;clean();let k=at(e);if(k<0)return
+let q=fit(d.i,k,d.v,d.offset),ok=valid(d.i,q),orig=document.querySelector('.ship[data-id="'+d.i+'"]');if(orig)orig.style.opacity=.18
+$('grid').insertAdjacentHTML('beforeend',vessel(d.i,q,'preview '+(ok?'':'bad')));$('grid').lastChild.id='ghost'
+msg(names[d.i]+'  ·  '+coords(q.k)+' tot '+coords(cells(d.i,q).at(-1))+(ok?'':'  ·  Bezet'))}
+window.onpointerup=e=>{let d=drag;if(!d||d.ptr!==e.pointerId)return;drag=null;clean();let k=at(e)
+if(!d.moved&&d.id>=0)return select(d.i)
+if(k<0)return render()
+place(d.i,fit(d.i,k,d.v,d.offset))}
+window.onpointercancel=()=>{if(drag){drag=null;render()}}
+function result(k,m){let i=s.ships.findIndex((p,j)=>cells(j).includes(k));return i<0?'Mis':cells(i).every(x=>x===k||m[x]===1)?names[i]+' gezonken':'Raak'}
+function playPanel(own,m,hits){if(s.solo)return soloPanel(own,m,hits)
+let group=wrecks().find(a=>a.includes(focusCell)),k=focusCell,empty=k===null,old=m[k],res=own&&!empty?result(k,m):'',ended=s.marks.some(a=>Object.values(a).filter(x=>x===1).length===17)
+return `<div class="row"><small>${own?'Schade':'Treffers'}  ${hits} / 17</small><small>${Object.keys(m).length} schoten</small></div>
+<div class="panel"><div class="row"><h2>${empty?own?'Verdedigen':'Aanvallen':coords(k)+'  ·  '+(own?res:group?'Gezonken':old?old===1?'Raak':'Mis':'Schot')}</h2>${old?'<button style="flex:none" onclick="mark(0)">Wissen</button>':''}</div>
+${!own&&old===1&&(group||candidates(k).length)?group?'<button class="sink" onclick="unsink()">Wrak herstellen</button>':'<button class="sink" onclick="chooseSink()">Gezonken</button>':'<p>'+(empty?own?'Tik op het vak dat je tegenstander noemt.':'Tik op een vak en noem de coördinaten.':own?old?'Dit schot staat op je bord. Tik op een volgend vak.':'Bevestig het schot en geef de uitslag door.':old?'Pas de pion aan of kies een volgend vak.':'Wat zegt je tegenstander?')+'</p>'}
+<div class="row">${own?`<button class="cta" ${empty||old?'disabled':''} onclick="mark(${res==='Mis'?2:1})">${old?'Genoteerd':'Schot bevestigen'}</button>`:[1,2].map(n=>`<button ${empty||old===n?'disabled':''} onclick="mark(${n})"><i class="peg ${n===1?'hit':''}"></i>${n===1?'Raak':'Mis'}</button>`).join('')}</div></div>
+<button class="plain" onclick="${hits===17?'finish()':ended?'resetAsk()':'help()'}">${hits===17?'Bekijk uitslag':ended?'Nieuw spel':'Spelregels'}</button>`
+}
+const chart=`<svg class="chart" viewBox="0 0 300 300" fill="none" stroke="currentColor"><circle cx="150" cy="150" r="118" stroke-dasharray="1 5" stroke-width="5"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="65"/>${Array.from({length:8},(_,j)=>`<g transform="rotate(${45*j} 150 150)"><path d="M137 137L150 ${j%2?78:39}L163 137 150 150Z"/><path fill="currentColor" d="M137 137L150 ${j%2?78:39}V150Z"/></g>`).join('')}</svg>`
+let finishTimer
+function wrecks(){
+return s.tab?s.ships.map((p,i)=>cells(i)).filter(a=>a.length&&a.every(k=>s.marks[1][k]===1)):s.sunk||[]
+}
+function debris(a){
+let i=sizes.indexOf(a.length),p={k:a[0],v:a[1]-a[0]===10}
+return vessel(i,p,'wreck').replace('</svg>','</svg>'+boat(i))+a.slice(0,-1).map((k,j)=>{
+let pos='left:'+((k%10)*10+(p.v?0:5))+'%;top:'+(Math.floor(k/10)*10+(p.v?5:0))+'%;'
+return '<i class="ember" style="'+pos+'"></i>'+(j%2?'':[0,1.1,2.2].map(d=>'<i class="haze" style="'+pos+'--lag:-'+d+'s"></i>').join(''))
+}).join('')
+}
+function showBlast(a,water=false){
+tone(water?'miss':a.length>1?'sink':'hit');let grid=$('grid'),html=''
+if(a.length>1)$('sea').classList.add('shock')
+a.forEach((k,j)=>{
+let x=k%10*10,y=Math.floor(k/10)*10,t=j*.115
+function fx(c,x,y,d,extra=''){html+=`<i class="${c}" style="top:${y}%;left:${x}%;--lag:${d}s;${extra}"></i>`}
+fx('wave',x,y,t)
+if(water)return
+fx('blast',x,y,t)
+if(a.length>1)for(let l=0;l<3;l++)fx('blast',x+Math.random()*7-3.5,y+Math.random()*6-4,t+.07*l)
+for(let l=0;l<11;l++){
+let angle=2*Math.PI*l/11,r=22+Math.random()*42
+fx('spark',x+4.4,y+4.4,t,'--x:'+Math.cos(angle)*r+'px;--y:'+(Math.sin(angle)*r-12)+'px')
+}
+})
+grid.insertAdjacentHTML('beforeend',html)
+setTimeout(()=>grid.querySelectorAll('.blast,.spark,.wave').forEach(e=>e.remove()),1650)
+}
+function candidates(k){
+let used= wrecks().flat(),out=[]
+for(let n of [2,3,4,5]){
+if(wrecks().filter(a=>a.length===n).length>=sizes.filter(x=>x===n).length)continue
+for(let step of [1,10])for(let j=0;j<n;j++){
+let a=Array.from({length:n},(_,i)=>k+(i-j)*step)
+if(a.every(x=>s.marks[0][x]===1&&!used.includes(x)&&(step===10||Math.floor(x/10)===Math.floor(k/10))))out.push(a)
+}}
+return out
+}
+function chooseSink(){
+let choices=candidates(focusCell)
+dialog('<h2>Welk schip is gezonken?</h2><p>Kies de vakken die bij elkaar horen.</p>'+choices.map((a,i)=>'<button onclick="sink('+i+')">'+coords(a[0])+' tot '+coords(a.at(-1))+' · '+a.length+' vakken</button>').join(''))
+}
+function sink(i){
+let a=candidates(focusCell)[i];if(!a)return
+modal.close();(s.sunk??=[]).push(a);render();showBlast(a)
+}
+function unsink(){s.sunk=wrecks().filter(a=>!a.includes(focusCell));render()}
+function finish(){
+let side=s.solo?s.end:s.tab,win=!side,total=Object.keys(s.marks[side]).length;if(win)tone('win')
+let confetti=win?Array.from({length:55},(_,i)=>`<i class="flake" style="left:${Math.random()*100}%;--color:${['#ffcd57','#7cecff','#ff6554','#fff'][i%4]};--time:${2+Math.random()*2}s;--lag:${Math.random()*1.7}s;--x:${Math.random()*86-43}px"></i>`).join(''):''
+dialog(`<div class="finale">${confetti}<small>Vloot ${s.color?'rood':'blauw'}</small>
+<svg class="medal" viewBox="0 0 160 160"><defs><linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff5bb"/><stop offset=".48" stop-color="#ffce55"/><stop offset="1" stop-color="#d98219"/></linearGradient></defs>
+<path fill="var(--dark)" stroke="var(--c)" stroke-width="3" d="M13 13H52L80 57 108 13H147L100 95H60Z"/>
+<circle cx="80" cy="94" r="59" stroke="url(#gold)" stroke-width="7" fill="#092744"/><circle cx="80" cy="94" r="49" stroke="#fdc856" fill="none" stroke-dasharray="2 4"/>
+${win?'<path fill="url(#gold)" d="M80 50L92 78 124 81 99 102 107 133 80 116 53 133 61 102 36 81 68 78Z"/>':'<g fill="none" stroke="#a9d8f6" stroke-width="7"><circle cx="80" cy="68" r="9"/><path d="M80 77V128M59 86H101M45 99Q80 156 115 99"/></g>'}</svg>
+<h2>${win?'Je hebt gewonnen!':'Je vloot is gezonken'}</h2>
+<p>${win?'Alle vijf vijandelijke schepen zijn gezonken.':'Je tegenstander heeft alle schepen geraakt.'}</p>
+<div class="stats"><div>${total}<small>Schoten</small></div><div>17<small>Treffers</small></div><div>${Math.round(1700/total)}%<small>Raak</small></div></div>
+<button class="cta" onclick="resetAsk()">Nog een keer</button></div>`)
+modal.lastElementChild.textContent='Bekijk het bord'
+}
+function mark(n){
+let m=s.marks[s.tab],k=focusCell;if(k===null||m[k]===n)return
+if(n===1&&Object.values(m).filter(x=>x===1).length>=17)return
+if(!s.tab)s.sunk=wrecks().filter(a=>!a.includes(k))
+if(n)m[k]=n;else delete m[k];last=k;render()
+let sunk=wrecks().find(a=>a.includes(k))
+if(n)showBlast(sunk||[k],n===2)
+if(n===1&&Object.values(m).filter(x=>x===1).length===17){
+let game=s,tab=s.tab
+finishTimer=setTimeout(()=>{if(s===game&&s.tab===tab&&!modal.open&&Object.values(m).filter(x=>x===1).length===17)finish()},sunk?1750:1050)
+}}
+const themes=['Oceaan','Ruitjespapier','Nachtsonar','Lagune','Schatkaart','Avondgloed'],levels=['Matroos','Kapitein','Admiraal']
+let prefs={map:0,grain:6,sound:false,still:false},solo=false,botTimer,audioCtx
+try{Object.assign(prefs,JSON.parse(localStorage.getItem(key+'prefs')))}catch{}
+function applyPrefs(){
+let root=document.documentElement
+root.dataset.map=prefs.map;root.dataset.still=prefs.still
+root.style.setProperty('--grain',prefs.grain)
+try{localStorage.setItem(key+'prefs',JSON.stringify(prefs))}catch{}
+}
+applyPrefs()
+function options(){
+dialog(`<div class="options"><h2>Instellingen</h2><p>Kies je speelveld voor beide borden.</p>
+<div class="maps">${themes.map((name,i)=>`<button aria-pressed="${prefs.map===i}" class="${prefs.map===i?'active':''}" onclick="setMap(${i})"><span class="sample" data-map="${i}">${boat(2)}</span>${name}</button>`).join('')}</div>
+<label class="row">Textuur <output id="grain">${prefs.grain}</output><input type="range" min="0" max="10" value="${prefs.grain}" oninput="prefs.grain=+this.value;$('grain').textContent=this.value;applyPrefs()"></label>
+<label class="row">Geluidseffecten<input type="checkbox" ${prefs.sound?'checked':''} onchange="prefs.sound=this.checked;applyPrefs();tone('ping')"></label>
+<label class="row">Minder beweging<input type="checkbox" ${prefs.still?'checked':''} onchange="prefs.still=this.checked;applyPrefs()"></label></div>`)
+modal.lastElementChild.textContent='Klaar';modal.lastElementChild.className='cta'
+}
+function setMap(i){prefs.map=i;applyPrefs();modal.querySelectorAll('.maps button').forEach((el,j)=>{el.classList.toggle('active',i===j);el.setAttribute('aria-pressed',String(i===j))});tone('ping')}
+function tone(type){
+if(!prefs.sound)return
+try{
+let c=audioCtx??=new (window.AudioContext||window.webkitAudioContext)()
+if(c.state==='suspended')c.resume()
+let notes=type==='win'?[392,494,587,784]:type==='sink'?[120,92,65]:type==='hit'?[160]:type==='miss'?[690,470]:[830]
+notes.forEach((f,i)=>{
+let o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.12,d=f<200?.4:.22
+o.type=f<200?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(type==='win'?f:f*.52,t+d)
+g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.09,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d)
+o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d)
+})
+}catch{}
+}
+function chooseColor(color){
+if(!solo)return start(color)
+dialog('<h2>Kies je tegenstander</h2><div class="difficulty">'+levels.map((n,i)=>`<button onclick="modal.close();start(${color},${i})">${n}<span>${['Schiet willekeurig. Ideaal om te oefenen.','Zoekt rond eerdere treffers.','Berekent waar de resterende schepen passen.'][i]}</span></button>`).join('')+'</div>')
+}
+function launch(){
+if(s.ships.includes(null))return
+s.play=true
+if(s.solo){
+let own=s.ships
+s.ships=Array(5).fill(null);randomize();s.enemy=s.ships.map((p,i)=>cells(i,p));s.ships=own
+s.tab=0;s.phase='ready';s.log=[];s.sunk=[]
+}
+render()
+}
+function fleet(tab){return tab?s.ships.map((p,i)=>cells(i,p)):s.enemy}
+function target(m,sunk,level){
+let pool=Array.from({length:100},(_,k)=>k).filter(k=>!m[k])
+let pick=a=>a[Math.floor(Math.random()*a.length)]
+if(!level)return pick(pool)
+let dead=new Set(sunk.flat()),live=Object.keys(m).map(Number).filter(x=>m[x]===1&&!dead.has(x))
+let near=pool.filter(x=>live.some(y=>Math.abs(x%10-y%10)+Math.abs(Math.floor(x/10)-Math.floor(y/10))===1))
+if(level===1)return pick(near.length?near:pool)
+let remaining=sizes.slice(),scores=Array(100).fill(0)
+for(let a of sunk)remaining.splice(remaining.indexOf(a.length),1)
+for(let len of remaining)for(let k=0;k<100;k++)for(let d of [1,10]){
+let end=k+(len-1)*d
+if(end>99||d===1&&end%10<k%10)continue
+let a=Array.from({length:len},(_,j)=>k+j*d)
+if(a.some(x=>m[x]===2||dead.has(x)))continue
+let weight=30**a.filter(x=>m[x]===1).length
+for(let x of a)scores[x]+=weight
+}
+let best=Math.max(...pool.map(x=>scores[x]))
+return pick(pool.filter(x=>scores[x]===best))
+}
+function soloShot(tab,k){
+if(!s.solo||s.phase!==(tab?'waiting':'ready')||s.tab!==tab||!Number.isInteger(k)||k<0||k>99||s.marks[tab][k])return
+let m=s.marks[tab],a=fleet(tab).find(row=>row.includes(k))
+m[k]=a?1:2
+let sunk=a&&a.every(x=>m[x]===1)
+if(sunk&&!tab)s.sunk.push(a)
+let result=sunk?'Gezonken':a?'Raak':'Mis'
+s.log.push({tab,k,result})
+s.phase=tab?'report':'waiting'
+let over=Object.values(m).filter(x=>x===1).length===17
+if(over){s.phase='over';s.end=tab}
+focusCell=last=k;render();showBlast(sunk?a:[k],!a)
+if(over)finishTimer=setTimeout(()=>{if(!modal.open&&s?.phase==='over')finish()},sunk?1750:950)
+}
+function schedule(){
+clearTimeout(botTimer)
+if(!s?.solo||s.phase!=='waiting'||modal.open)return
+let game=s
+botTimer=setTimeout(()=>{
+if(s!==game||s.phase!=='waiting'||modal.open)return
+s.tab=1
+soloShot(1,target(s.marks[1],wrecks(),s.level))
+},prefs.still?450:s.log.at(-1)?.result==='Gezonken'?1650:1000)
+}
+modal.onclose=schedule
+function switchBoard(i){
+if(s.solo&&s.phase==='waiting')return
+if(s.solo&&i===0&&s.phase==='report')s.phase='ready'
+s.tab=i;focusCell=null;render()
+}
+function soloPanel(own,m,hits){
+let r=s.log.at(-1),waiting=s.phase==='waiting',done=s.phase==='over',ready=!own&&!waiting&&!done&&focusCell!==null&&!m[focusCell]
+let title=done?s.end?'Vloot verloren':'Overwinning':waiting?'Tegenschot volgt…':own?'Mijn vloot':ready?'Doel '+coords(focusCell):'Jouw beurt'
+let info=r?s.log.slice(-2).map(item=>(item.tab?levels[s.level]:'Jij')+' '+coords(item.k)+' '+item.result.toLowerCase()).join('  ·  '):'Kies een vak op het raadbord en tik op Vuur.'
+return `<div class="row"><small>${own?'Schade':'Treffers'} ${hits} / 17</small><small>${wrecks().length} / 5 gezonken</small></div>
+<div class="panel"><div class="row"><h2>${title}</h2><small>${levels[s.level]}</small></div>
+<div class="soloInfo">${info}</div>
+<button class="cta" ${done||own||ready?'':'disabled'} onclick="${done?'finish()':own?'switchBoard(0)':'soloShot(0,focusCell)'}">${done?'Bekijk uitslag':own?'Naar raadbord':waiting?'Even wachten…':ready?'Vuur op '+coords(focusCell):'Kies een vak'}</button></div>
+<button class="plain" onclick="journal()">Logboek · ${s.log.length} schoten</button>`
+}
+function journal(){
+dialog('<h2>Logboek</h2><p>Meest recente schot bovenaan</p>'+(s.log.length?s.log.slice().reverse().map(({tab,k,result})=>`<p class="row"><span>${tab?levels[s.level]:'Jij'}</span><small>${coords(k)} · ${result}</small></p>`).join(''):'<p>Er is nog niet geschoten.</p>'))
+modal.scrollTop=0
+}
+function soloHelp(){dialog('<h2>Solospel</h2><p>Sleep de schepen op je bord of tik op een schip en daarna op een vak. Met Draaien verander je de richting.</p><p>Je begint zelf. Kies een vak en tik op Vuur. Na jouw schot zie je het antwoord van de computer op je eigen bord. Tik op Naar raadbord om verder te spelen.</p><p>De computer kent alleen de uitslag van eerdere schoten. Wie alle vijf schepen van de ander laat zinken, wint.</p>')}
+
+if(s){v=s.ships[0]?.v??false;render()}else home()
+</script></html>
